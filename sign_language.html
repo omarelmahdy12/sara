@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>قاموس لغة الإشارة العربي</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --bg-color: #f4f7f6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 0;
+            text-align: center;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        h1 { margin: 0; font-size: 1.8rem; }
+        p { margin: 5px 0 0; opacity: 0.8; }
+
+        .search-container {
+            margin: 30px auto;
+            max-width: 600px;
+            padding: 0 20px;
+        }
+
+        #searchInput {
+            width: 100%;
+            padding: 15px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        #searchInput:focus {
+            border-color: var(--accent-color);
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+            text-align: right;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .video-placeholder {
+            width: 100%;
+            height: 200px;
+            background-color: #eee;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #777;
+            font-size: 0.9rem;
+        }
+        
+        /* تنسيق الفيديو الحقيقي */
+        video {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .card-content {
+            padding: 20px;
+        }
+
+        .arabic-word {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+
+        .english-word {
+            font-size: 1rem;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+
+        .description {
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: #555;
+            background: #f9f9f9;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .no-results {
+            grid-column: 1 / -1;
+            padding: 20px;
+            color: #777;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🤟 قاموس لغة الإشارة</h1>
+        <p>تعلم الحركات، ترجم الكلمات، وتواصل بطلاقة</p>
+    </header>
+
+    <div class="search-container">
+        <input type="text" id="searchInput" placeholder="ابحث عن كلمة (مثال: مرحبا، Hello, ماء)...">
+    </div>
+
+    <div class="grid-container" id="signsGrid">
+        <!-- سيتم توليد البطاقات هنا بواسطة الجافاسكريبت -->
+    </div>
+
+    <script>
+        // 1. قاعدة البيانات (يمكنك إضافة المزيد من الكلمات هنا)
+        // ملاحظة: استبدل الروابط بروابط فيديوهات حقيقية لديك
+        const signsData = [
+            {
+                id: 1,
+                arabic: "مرحبا",
+                english: "Hello",
+                videoUrl: "https://www.w3schools.com/html/mov_bbb.mp4", // فيديو تجريبي
+                description: "حرك يدك من اليمين لليسار برفق."
+            },
+            {
+                id: 2,
+                arabic: "شكرا",
+                english: "Thank you",
+                videoUrl: "https://www.w3schools.com/html/mov_bbb.mp4", // فيديو تجريبي
+                description: "لمس الإبهام على الذقن ثم تحريك اليد للأمام."
+            },
+            {
+                id: 3,
+                arabic: "ماء",
+                english: "Water",
+                videoUrl: "https://www.w3schools.com/html/mov_bbb.mp4", // فيديو تجريبي
+                description: "لمس الإبهام على الصدر ثم تحريك اليد للأعلى."
+            },
+            {
+                id: 4,
+                arabic: "صباح الخير",
+                english: "Good Morning",
+                videoUrl: "https://www.w3schools.com/html/mov_bbb.mp4", // فيديو تجريبي
+                description: "رفع اليد للأعلى مع الابتسامة."
+            },
+            {
+                id: 5,
+                arabic: "أحبك",
+                english: "I Love You",
+                videoUrl: "https://www.w3schools.com/html/mov_bbb.mp4", // فيديو تجريبي
+                description: "رفع اليد بإشارة I Love You (اليد المفتوحة)."
+            }
+        ];
+
+        const grid = document.getElementById('signsGrid');
+        const searchInput = document.getElementById('searchInput');
+
+        // 2. دالة لعرض الكلمات في الصفحة
+        function displaySigns(data) {
+            grid.innerHTML = ''; // مسح المحتوى الحالي
+
+            if (data.length === 0) {
+                grid.innerHTML = '<div class="no-results">لا توجد نتائج مطابقة لبحثك 😔</div>';
+                return;
+            }
+
+            data.forEach(sign => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                
+                // استخدام الفيديو أو صورة بديلة
+                const mediaHTML = `
+                    <video controls>
+                        <source src="${sign.videoUrl}" type="video/mp4">
+                        متصفحك لا يدعم الفيديو.
+                    </video>
+                `;
+
+                card.innerHTML = `
+                    ${mediaHTML}
+                    <div class="card-content">
+                        <div class="arabic-word">${sign.arabic}</div>
+                        <div class="english-word">${sign.english}</div>
+                        <div class="description">
+                            <strong>📝 الوصف:</strong> ${sign.description}
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // 3. دالة البحث
+        searchInput.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            
+            const filteredData = signsData.filter(sign => {
+                return sign.arabic.includes(searchTerm) || 
+                       sign.english.toLowerCase().includes(searchTerm);
+            });
+
+            displaySigns(filteredData);
+        });
+
+        // عرض كل الكلمات عند فتح الصفحة
+        displaySigns(signsData);
+
+    </script>
+</body>
+</html>
